@@ -517,11 +517,28 @@ function draw() {
     ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
   }
 
-  // Floor
+  // City Ground & Sidewalks
   ctx.fillStyle = "#1e293b";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  // Grid
+  // Asphalt City Roads (horizontal & vertical avenues)
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(20, 210, WIDTH - 40, 56);
+  ctx.fillRect(340, 20, 64, HEIGHT - 40);
+
+  // Dashed road lane markings
+  ctx.strokeStyle = "#eab308";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([16, 14]);
+  ctx.beginPath();
+  ctx.moveTo(20, 238);
+  ctx.lineTo(WIDTH - 20, 238);
+  ctx.moveTo(372, 20);
+  ctx.lineTo(372, HEIGHT - 20);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Subtle sidewalk/tile grid
   ctx.strokeStyle = "#263348";
   ctx.lineWidth = 1;
   for (let x = 0; x < WIDTH; x += 40) {
@@ -537,12 +554,15 @@ function draw() {
     ctx.stroke();
   }
 
-  // Floor cracks
-  ctx.strokeStyle = "#0f172a";
-  ctx.lineWidth = 2;
+  // Earthquake ground cracks (jagged fault lines)
+  ctx.strokeStyle = "#020617";
+  ctx.lineWidth = 2.5;
   for (const c of CRACKS) {
+    const midX = c.x + Math.cos(c.angle) * (c.len * 0.5) + 4;
+    const midY = c.y + Math.sin(c.angle) * (c.len * 0.5) - 4;
     ctx.beginPath();
     ctx.moveTo(c.x, c.y);
+    ctx.lineTo(midX, midY);
     ctx.lineTo(
       c.x + Math.cos(c.angle) * c.len,
       c.y + Math.sin(c.angle) * c.len
@@ -571,13 +591,25 @@ function draw() {
     safeZone.y + safeZone.h / 2 + 4
   );
 
-  // Walls & Rubble
+  // Buildings, Walls & Damaged House Rubble
   for (const w of walls) {
-    ctx.fillStyle = w.type === "rubble" ? "#475569" : "#334155";
-    ctx.fillRect(w.x, w.y, w.w, w.h);
-    ctx.strokeStyle = w.type === "rubble" ? "#64748b" : "#475569";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(w.x, w.y, w.w, w.h);
+    if (w.type === "rubble") {
+      // Damaged house / rubble block
+      ctx.fillStyle = "#7c2d12";
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = "#ea580c";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+      // Roof/debris detail
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(w.x + 4, w.y + 4, w.w - 8, 6);
+    } else {
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+    }
   }
 
   // Moving Walls (Level 2)
