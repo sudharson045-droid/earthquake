@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Earthquake Rescue — Level 1: Basic Rescue Training</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud-bar">
+      <div class="hud-left">
+        <span class="badge-level">LEVEL 1</span>
+        <span class="level-title">Basic Rescue Training</span>
+        <span class="badge-difficulty">Easy</span>
+      </div>
+      <div class="hud-center">
+        <div class="stat-pill">
+          <span class="stat-label">Survivors</span>
+          <span id="survivor-count" class="stat-value">0 / 2</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Health</span>
+          <div class="health-track">
+            <div id="health-fill" class="health-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <span class="controls-hint"><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+        <span class="controls-hint"><kbd>E</kbd> Rescue</span>
+      </div>
+    </header>
+
+    <main class="canvas-wrap">
+      <canvas id="game-canvas" width="800" height="560"></canvas>
+
+      <div id="overlay-start" class="overlay active">
+        <div class="modal">
+          <div class="modal-tag">LEVEL 1 • EASY</div>
+          <h1>Basic Rescue Training</h1>
+          <p class="modal-desc">
+            Enter the small damaged building, locate <strong>2 survivors</strong>, and rescue them safely while avoiding small falling debris.
+          </p>
+          <div class="controls-grid">
+            <div class="control-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><span>Move</span></div>
+            <div class="control-item"><kbd>E</kbd><span>Rescue Survivor (when nearby)</span></div>
+          </div>
+          <button id="btn-start" class="btn-primary">Start Mission</button>
+        </div>
+      </div>
+
+      <div id="overlay-win" class="overlay">
+        <div class="modal">
+          <div class="modal-tag success">MISSION COMPLETE</div>
+          <h1>All Survivors Rescued!</h1>
+          <p class="modal-desc">
+            You safely rescued all 2 survivors and completed Basic Rescue Training.
+          </p>
+          <p id="win-stats" class="modal-stats"></p>
+          <button id="btn-replay-win" class="btn-primary">Play Again</button>
+        </div>
+      </div>
+
+      <div id="overlay-gameover" class="overlay">
+        <div class="modal">
+          <div class="modal-tag danger">MISSION FAILED</div>
+          <h1>Injured by Falling Debris</h1>
+          <p class="modal-desc">
+            Watch for the red warning circles on the floor before debris drops.
+          </p>
+          <button id="btn-replay-fail" class="btn-primary">Try Again</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
