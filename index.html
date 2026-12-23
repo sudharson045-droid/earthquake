@@ -3,21 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Earthquake Rescue — Level 1: Basic Rescue Training</title>
+  <title>Earthquake Response – Emergency G0979</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="game-shell">
     <header class="hud-bar">
       <div class="hud-left">
-        <span class="badge-level">LEVEL 1</span>
-        <span class="level-title">Basic Rescue Training</span>
-        <span class="badge-difficulty">Easy</span>
+        <span id="badge-level" class="badge-level">LEVEL 1</span>
+        <span id="level-title" class="level-title">Basic Earthquake Response</span>
       </div>
       <div class="hud-center">
         <div class="stat-pill">
           <span class="stat-label">Survivors</span>
           <span id="survivor-count" class="stat-value">0 / 2</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Timer</span>
+          <span id="timer-value" class="stat-value timer">∞</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Score</span>
+          <span id="score-value" class="stat-value score">0</span>
         </div>
         <div class="stat-pill">
           <span class="stat-label">Health</span>
@@ -27,49 +34,87 @@
         </div>
       </div>
       <div class="hud-right">
-        <span class="controls-hint"><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
-        <span class="controls-hint"><kbd>E</kbd> Rescue</span>
+        <button id="btn-mute" class="btn-icon" title="Toggle Sound">🔊</button>
+        <span class="controls-hint"><kbd>WASD</kbd>/<kbd>Arrows</kbd> Move</span>
+        <span class="controls-hint"><kbd>Space</kbd> Rescue</span>
+        <span class="controls-hint"><kbd>P</kbd> Pause</span>
+        <span class="controls-hint"><kbd>R</kbd> Restart</span>
       </div>
     </header>
 
-    <main class="canvas-wrap">
-      <canvas id="game-canvas" width="800" height="560"></canvas>
+    <div id="safety-banner" class="safety-banner">
+      <strong>Safety Tip:</strong> Locate all survivors with <kbd>Space</kbd>, then head to the green <strong>SAFE ZONE</strong>!
+    </div>
 
+    <main class="canvas-wrap">
+      <canvas id="game-canvas" width="800" height="540"></canvas>
+
+      <!-- Start Menu -->
       <div id="overlay-start" class="overlay active">
         <div class="modal">
-          <div class="modal-tag">LEVEL 1 • EASY</div>
-          <h1>Basic Rescue Training</h1>
+          <div class="modal-tag">EMERGENCY G0979 • MEDIUM</div>
+          <h1>Earthquake Response</h1>
           <p class="modal-desc">
-            Enter the small damaged building, locate <strong>2 survivors</strong>, and rescue them safely while avoiding small falling debris.
+            Locate trapped survivors inside unstable buildings, avoid falling debris and shifting structures, and reach the <strong>Safe Zone</strong>!
           </p>
           <div class="controls-grid">
-            <div class="control-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><span>Move</span></div>
-            <div class="control-item"><kbd>E</kbd><span>Rescue Survivor (when nearby)</span></div>
+            <div class="control-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd><span>Move Responder</span></div>
+            <div class="control-item"><kbd>Space</kbd><span>Rescue Survivor</span></div>
+            <div class="control-item"><kbd>P</kbd><span>Pause Game</span></div>
+            <div class="control-item"><kbd>R</kbd><span>Restart Level</span></div>
           </div>
           <button id="btn-start" class="btn-primary">Start Mission</button>
         </div>
       </div>
 
+      <!-- Pause Menu -->
+      <div id="overlay-pause" class="overlay">
+        <div class="modal">
+          <div class="modal-tag">PAUSED</div>
+          <h1>Mission Paused</h1>
+          <p class="modal-desc">Take a breather. Press <kbd>P</kbd> or click Resume to continue.</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn-primary">Resume</button>
+            <button id="btn-restart-pause" class="btn-secondary">Restart Level</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete -->
+      <div id="overlay-level-complete" class="overlay">
+        <div class="modal">
+          <div class="modal-tag success">LEVEL 1 COMPLETE</div>
+          <h1>Safe Zone Reached!</h1>
+          <p class="modal-desc">
+            Great job! Next up: <strong>Level 2 – Advanced Emergency Response</strong> with shifting geometry, moving hazards, and a countdown timer.
+          </p>
+          <p id="level1-stats" class="modal-stats"></p>
+          <button id="btn-next-level" class="btn-primary">Start Level 2</button>
+        </div>
+      </div>
+
+      <!-- Victory Screen -->
       <div id="overlay-win" class="overlay">
         <div class="modal">
-          <div class="modal-tag success">MISSION COMPLETE</div>
-          <h1>All Survivors Rescued!</h1>
+          <div class="modal-tag success">ALL MISSIONS COMPLETE</div>
+          <h1>Heroic Response!</h1>
           <p class="modal-desc">
-            You safely rescued all 2 survivors and completed Basic Rescue Training.
+            You rescued every survivor across both levels and reached the Safe Zone!
           </p>
           <p id="win-stats" class="modal-stats"></p>
           <button id="btn-replay-win" class="btn-primary">Play Again</button>
         </div>
       </div>
 
+      <!-- Game Over -->
       <div id="overlay-gameover" class="overlay">
         <div class="modal">
           <div class="modal-tag danger">MISSION FAILED</div>
-          <h1>Injured by Falling Debris</h1>
-          <p class="modal-desc">
-            Watch for the red warning circles on the floor before debris drops.
+          <h1 id="gameover-title">Time Expired!</h1>
+          <p id="gameover-desc" class="modal-desc">
+            The building became too unstable. Watch the warning indicators and move quickly!
           </p>
-          <button id="btn-replay-fail" class="btn-primary">Try Again</button>
+          <button id="btn-replay-fail" class="btn-primary">Try Again (R)</button>
         </div>
       </div>
     </main>
