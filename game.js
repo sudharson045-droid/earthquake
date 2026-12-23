@@ -211,6 +211,9 @@ function loadLevel(lvlNum) {
     health: 100,
     maxHealth: 100,
     invulnTimer: 0,
+    facing: "right",
+    walkCycle: 0,
+    isMoving: false,
   };
 
   walls = cfg.walls.map((w) => ({ ...w }));
@@ -310,6 +313,16 @@ function movePlayer(dt) {
     const len = Math.hypot(dx, dy);
     dx /= len;
     dy /= len;
+    player.isMoving = true;
+    player.walkCycle += dt * 12;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      player.facing = dx > 0 ? "right" : "left";
+    } else {
+      player.facing = dy > 0 ? "down" : "up";
+    }
+  } else {
+    player.isMoving = false;
+    player.walkCycle = 0;
   }
 
   const obstacles = allObstacles();
@@ -639,23 +652,76 @@ function draw() {
     }
   }
 
-  // Player (Rescue Responder)
+  // Player (2D Rescue Worker Sprite with directional facing & walk animation)
   const blink =
     player.invulnTimer > 0 && Math.floor(player.invulnTimer * 16) % 2 === 0;
   if (!blink) {
+    const bob = player.isMoving ? Math.sin(player.walkCycle) * 2 : 0;
+    const step = player.isMoving ? Math.sin(player.walkCycle) * 3 : 0;
+
+    ctx.save();
+    ctx.translate(player.x, player.y + bob);
+
+    // Shadow
     ctx.beginPath();
-    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-    ctx.fillStyle = "#f59e0b";
+    ctx.ellipse(0, 12 - bob, 11, 5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
     ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = "#fef3c7";
+
+    // Boots
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(-7, 7 + step * 0.5, 5, 5);
+    ctx.fillRect(2, 7 - step * 0.5, 5, 5);
+
+    // High-vis rescue jacket
+    ctx.beginPath();
+    ctx.roundRect(-10, -4, 20, 14, 5);
+    ctx.fillStyle = "#ea580c";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#fed7aa";
     ctx.stroke();
 
-    // Rescue helmet visor detail
+    // Reflective vest stripe
+    ctx.fillStyle = "#fde047";
+    ctx.fillRect(-9, 1, 18, 3);
+
+    // Head
     ctx.beginPath();
-    ctx.arc(player.x, player.y - 3, 6, Math.PI, 0);
-    ctx.fillStyle = "#fef3c7";
+    ctx.arc(0, -8, 8, 0, Math.PI * 2);
+    ctx.fillStyle = "#fed7aa";
     ctx.fill();
+
+    // Hard hat / rescue helmet
+    ctx.beginPath();
+    ctx.arc(0, -10, 9, Math.PI, 0);
+    ctx.fillStyle = "#facc15";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#fef08a";
+    ctx.stroke();
+
+    // Directional eyes & headlamp
+    ctx.fillStyle = "#0f172a";
+    if (player.facing === "down") {
+      ctx.fillRect(-4, -8, 2, 3);
+      ctx.fillRect(2, -8, 2, 3);
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(-3, -15, 6, 3);
+    } else if (player.facing === "up") {
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(-5, -13, 10, 3);
+    } else if (player.facing === "left") {
+      ctx.fillRect(-5, -8, 2, 3);
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(-8, -14, 4, 3);
+    } else {
+      ctx.fillRect(3, -8, 2, 3);
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(4, -14, 4, 3);
+    }
+
+    ctx.restore();
   }
 
   // Floating texts
