@@ -219,14 +219,25 @@ function loadLevel(lvlNum) {
   walls = cfg.walls.map((w) => ({ ...w }));
   movingWalls = cfg.movingWalls.map((mw) => ({ ...mw }));
   safeZone = { ...cfg.safeZone };
-  survivors = cfg.survivors.map((s, idx) => ({
-    id: idx + 1,
-    x: s.x,
-    y: s.y,
-    radius: 14,
-    rescued: false,
-    pulse: idx * 1.2,
-  }));
+  const survivorStyles = [
+    { shirt: "#38bdf8", hair: "#1e293b", label: "Maya" },
+    { shirt: "#a855f7", hair: "#78350f", label: "Liam" },
+    { shirt: "#ec4899", hair: "#0f172a", label: "Noah" },
+  ];
+  survivors = cfg.survivors.map((s, idx) => {
+    const style = survivorStyles[idx % survivorStyles.length];
+    return {
+      id: idx + 1,
+      x: s.x,
+      y: s.y,
+      radius: 14,
+      rescued: false,
+      pulse: idx * 1.2,
+      shirt: style.shirt,
+      hair: style.hair,
+      label: style.label,
+    };
+  });
 
   fallingObjects = [];
   floatingTexts = [];
@@ -646,41 +657,92 @@ function draw() {
     }
   }
 
-  // Survivors
+  // Survivors (Distinct 2D characters with waving animations & rescue status)
   for (const s of survivors) {
-    if (s.rescued) continue;
+    const bob = Math.sin(s.pulse) * 2;
+    const wave = Math.sin(s.pulse * 1.8) * 5;
 
-    const pulseR = s.radius + 6 + Math.sin(s.pulse) * 4;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, pulseR, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    if (!s.rescued) {
+      const pulseR = s.radius + 7 + Math.sin(s.pulse) * 4;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, pulseR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
 
+    ctx.save();
+    ctx.translate(s.x, s.y + bob);
+
+    // Shadow
     ctx.beginPath();
-    ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-    ctx.fillStyle = "#38bdf8";
+    ctx.ellipse(0, 12 - bob, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#e0f2fe";
+
+    // Waving arms
+    ctx.strokeStyle = "#fed7aa";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-8, 0);
+    ctx.lineTo(-14, s.rescued ? 4 : -6 + wave);
+    ctx.moveTo(8, 0);
+    ctx.lineTo(14, s.rescued ? 4 : -6 - wave);
     ctx.stroke();
 
-    const dist = Math.hypot(player.x - s.x, player.y - s.y);
-    if (dist <= RESCUE_RADIUS) {
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(s.x - 46, s.y - 38, 92, 20);
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(s.x - 46, s.y - 38, 92, 20);
-      ctx.fillStyle = "#fbbf24";
+    // Body (distinct shirt color)
+    ctx.beginPath();
+    ctx.roundRect(-8, -3, 16, 13, 4);
+    ctx.fillStyle = s.rescued ? "#22c55e" : s.shirt;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#f8fafc";
+    ctx.stroke();
+
+    // Head
+    ctx.beginPath();
+    ctx.arc(0, -8, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#fed7aa";
+    ctx.fill();
+
+    // Hair
+    ctx.beginPath();
+    ctx.arc(0, -10, 7, Math.PI, 0);
+    ctx.fillStyle = s.hair;
+    ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(-3, -8, 2, 2);
+    ctx.fillRect(1, -8, 2, 2);
+
+    ctx.restore();
+
+    // Rescue Status / Prompt
+    if (s.rescued) {
+      ctx.fillStyle = "#4ade80";
       ctx.font = "bold 11px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("[Space] Rescue", s.x, s.y - 24);
+      ctx.fillText("RESCUED ✓", s.x, s.y - 22);
     } else {
-      ctx.fillStyle = "#bae6fd";
-      ctx.font = "bold 11px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("HELP!", s.x, s.y - 22);
+      const dist = Math.hypot(player.x - s.x, player.y - s.y);
+      if (dist <= RESCUE_RADIUS) {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(s.x - 46, s.y - 40, 92, 20);
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(s.x - 46, s.y - 40, 92, 20);
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("[Space] Rescue", s.x, s.y - 26);
+      } else {
+        ctx.fillStyle = "#bae6fd";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${s.label}: HELP!`, s.x, s.y - 22);
+      }
     }
   }
 
